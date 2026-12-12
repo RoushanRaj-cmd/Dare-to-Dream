@@ -4,36 +4,45 @@
 [![DRDO Dare to Dream 5.0](https://img.shields.io/badge/DRDO_Dare_to_Dream_5.0-All_India_Rank_2-1D4ED8)](https://github.com/RoushanRaj-cmd/Dare-to-Dream)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Architecture specification, network/AI verification simulations, SQL telemetry schema, and Grafana dashboard for **ECCRS** — a multi-layered emergency communication and alert-verification framework awarded **All India Rank 2** in the **DRDO Dare to Dream 5.0 Innovation Contest**.
+System architecture, runnable Python network/AI verification simulations, SQL telemetry schema, and Grafana command dashboard for **ECCRS** — a resilient multi-layered crisis communication framework awarded **All India Rank 2** in the **DRDO Dare to Dream 5.0 Innovation Contest**.
 
-## Problem
+---
 
-Conventional telecom and ISP infrastructure fails first during natural disasters, conflicts, and network blackouts — leaving rescue agencies and citizens unable to coordinate while rumors spread unverified. ECCRS models a self-contained fallback stack combining portable mesh nodes, Cell-on-Wheels (CoW) / 5G microcells, microwave relays, and Indian VSAT uplinks with automated misinformation filtering and strict QoS prioritization.
+## Problem Statement
+
+Conventional cellular networks and commercial ISPs depend on centralized fiber backhaul and grid power, making them the first systems to fail during natural disasters, conflicts, or intentional blackouts. Simultaneously, unverified rumors overload scarce emergency channels and misdirect rescue resources.
+
+ECCRS addresses both failure modes simultaneously:
+1. **Resilient Multi-Hop Connectivity:** Combines portable mesh nodes, 5G microcells, Cell-on-Wheels (CoW), point-to-point microwave links, and domestic VSAT uplinks.
+2. **Verified & Prioritized Traffic:** Filters misinformation before broadcast, enforces strict QoS bandwidth tiers for emergency video/audio/alerts, and restricts non-essential domains during crisis blackouts.
+
+---
 
 ## System Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Field["Field & Citizen Layer"]
-        DEV["Citizen & Responder Devices"]
-        MESH["Portable Mesh & 5G Microcells\n(dBm Signal Handoff + Load Balancing)"]
-    end
-
-    subgraph Backhaul["Resilient Backhaul"]
-        MW["Microwave Relays & Cell-on-Wheels"]
-        VSAT["Domestic VSAT Satellite Uplink"]
-    end
-
-    subgraph Control["Verification, QoS & Command"]
-        AI["AI Alert Verification\n(Text / Media Authenticity Filter)"]
-        QOS["Priority QoS Engine\nVideo 42% · Audio 32% · Alerts 16% · Public 10%"]
-        POL["Crisis Domain Access Policy\n(Allowlist / Denylist)"]
-        GRAF["SQL Telemetry & Grafana Command Dashboard"]
-    end
-
-    DEV --> MESH --> MW --> VSAT --> AI
-    AI --> QOS --> POL --> GRAF
+    DEV["1. Citizen & Responder<br/>Field Devices"] --> MESH["2. Portable Mesh &<br/>5G Microcells"]
+    MESH -->|"dBm Signal Handoff<br/>+ Load Balancing"| BACKHAUL["3. Resilient Backhaul<br/>Microwave / CoW / VSAT"]
+    BACKHAUL --> AI["4. AI Alert Verifier<br/>Real vs. Misinformation"]
+    AI --> QOS["5. Priority QoS Engine<br/>Video 42% · Audio 32%"]
+    QOS --> POL["6. Crisis Access Policy<br/>Allowlist / Denylist"]
+    POL --> GRAF["7. SQL Telemetry &<br/>Grafana Dashboard"]
 ```
+
+---
+
+## Subsystem Details (`src/eccrs/`)
+
+| Module | Class / Functions | Simulation Logic |
+|---|---|---|
+| `src/eccrs/mesh.py` | `MeshNode`, `MeshRouter`, `select_strongest_node` | Models portable relay capacity limits, balances burst user connections (`least_loaded` with signal tie-breaker or `first_fit`), tracks dropped connections under saturation, and selects optimal relay nodes by highest received signal strength (dBm). |
+| `src/eccrs/verifier.py` | `AlertVerifier` | Trains a `CountVectorizer` + `MultinomialNB` pipeline distinguishing genuine emergency alerts (`REAL`) from fabricated panic/hoax messages (`FAKE`). |
+| `src/eccrs/qos.py` | `compute_qos_shares` | Partitions scarce emergency link capacity across 4 strict priority tiers: Emergency Video (`42.11%`), Emergency Audio (`31.58%`), Emergency Text Alerts (`15.79%`), and Public Internet (`10.53%`). |
+| `src/eccrs/policy.py` | `CrisisAccessPolicy`, `AccessDecision` | Enforces crisis-mode domain routing returning `GRANTED` for official disaster-relief domains, `DENIED` for known disinformation/restricted domains, and `REVIEW` for unclassified hosts. |
+| `src/eccrs/cli.py` | `run_all_simulations`, `main` | Runs every subsystem end-to-end and outputs a structured JSON telemetry summary. |
+
+---
 
 ## Project Structure
 
@@ -41,7 +50,7 @@ flowchart TB
 .
 ├── src/eccrs/
 │   ├── mesh.py              # Mesh load-balancing router & dBm signal handoff
-│   ├── verifier.py          # Alert authenticity classifier (real vs. misinformation)
+│   ├── verifier.py          # Alert authenticity classifier
 │   ├── qos.py               # Emergency bandwidth priority partitioning
 │   ├── policy.py            # Crisis-mode domain access control policy
 │   └── cli.py               # Runnable end-to-end simulation CLI (`eccrs-sim`)
@@ -52,7 +61,7 @@ flowchart TB
 │   └── datasets/            # Alert, device-connection, and network-usage datasets
 ├── sql/
 │   └── dashboard.sql        # Relational telemetry schema & queries
-├── docs/architecture/       # System architecture & PlantUML diagrams
+├── docs/architecture/       # System diagrams & PlantUML source files
 ├── tests/                   # Unit & end-to-end simulation tests
 ├── Dockerfile
 └── docker-compose.yml
@@ -60,20 +69,20 @@ flowchart TB
 
 ## Quickstart
 
-### Run Simulations Locally
+### Local
 
 ```bash
 pip install -e .
 eccrs-sim --connections 30
 ```
 
-### Run via Docker & Launch Grafana
+### Docker & Grafana Command Dashboard
 
 ```bash
-# Execute simulation report
+# Run the simulation CLI inside Docker
 docker compose run --rm eccrs-sim --connections 30
 
-# Start Grafana (http://localhost:3000) and import monitoring/grafana/grafana_dashboard.json
+# Start Grafana at http://localhost:3000 and import monitoring/grafana/grafana_dashboard.json
 docker compose up grafana
 ```
 
