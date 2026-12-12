@@ -27,7 +27,7 @@ CREATE TABLE locations (
     latitude DECIMAL(10, 6),
     longitude DECIMAL(10, 6),
     address VARCHAR(255),
-    FOREIGN KEY (alert_id) REFERENCES alert(alert_id) ON DELETE CASCADE
+    FOREIGN KEY (alert_id) REFERENCES sigalert(alert_id) ON DELETE CASCADE
 );
 
 -- Insert data into locations table
@@ -45,7 +45,7 @@ CREATE TABLE communications (
     message TEXT,
     responder_name VARCHAR(100),
     status ENUM('Sent', 'Received', 'Responding', 'Resolved'),
-    FOREIGN KEY (alert_id) REFERENCES alert(alert_id) ON DELETE CASCADE
+    FOREIGN KEY (alert_id) REFERENCES sigalert(alert_id) ON DELETE CASCADE
 );
 
 -- Insert data into communications table
@@ -61,7 +61,7 @@ CREATE TABLE resources (
     resource_type VARCHAR(50),
     status ENUM('Available', 'En Route', 'Responding', 'Idle'),
     eta INT,
-    FOREIGN KEY (alert_id) REFERENCES alert(alert_id) ON DELETE CASCADE
+    FOREIGN KEY (alert_id) REFERENCES sigalert(alert_id) ON DELETE CASCADE
 );
 
 -- Insert data into resources table
