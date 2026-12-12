@@ -1,0 +1,29 @@
+[project]
+name = "eccrs"
+version = "1.0.0"
+description = "Emergency Crisis Communication & Response System (ECCRS) — DRDO Dare to Dream 5.0 (AIR 2) simulation & monitoring toolkit."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "scikit-learn>=1.4.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.scripts]
+eccrs-sim = "eccrs.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

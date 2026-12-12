@@ -1,107 +1,85 @@
-# Dare-to-Dream
-📌 **README.md for ECCRS Proposal Repository**
+# Dare-to-Dream — ECCRS (Emergency Crisis Communication & Response System)
 
-🚀 **Emergency Crisis Communication & Response System (ECCRS)**
-**A Resilient Communication Framework for Crisis Scenarios** 
+[![CI](https://github.com/RoushanRaj-cmd/Dare-to-Dream/actions/workflows/ci.yml/badge.svg)](https://github.com/RoushanRaj-cmd/Dare-to-Dream/actions/workflows/ci.yml)
+[![DRDO Dare to Dream 5.0](https://img.shields.io/badge/DRDO_Dare_to_Dream_5.0-All_India_Rank_2-1D4ED8)](https://github.com/RoushanRaj-cmd/Dare-to-Dream)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-📖 **Overview**
-In times of crisis, seamless and reliable communication is a fundamental necessity. Natural disasters, conflicts, and internet blackouts often hinder law enforcement agencies, relief organizations, and the general public from coordinating effectively. Traditional networks fail during such emergencies due to their reliance on 
-centralized infrastructure, making it imperative to develop an alternative system that ensures connectivity 
-under extreme conditions. 
+Architecture specification, network/AI verification simulations, SQL telemetry schema, and Grafana dashboard for **ECCRS** — a multi-layered emergency communication and alert-verification framework awarded **All India Rank 2** in the **DRDO Dare to Dream 5.0 Innovation Contest**.
 
-The proposed Emergency Communication and Content Regulation System (ECCRS) is a multi-layered 
-hybrid network designed to provide uninterrupted communication, verified emergency alerts, and limited but 
-essential internet services in the absence of traditional ISPs. This system integrates portable routers, 
-microwave links, VSAT terminals (Indian services only), Cell-on-Wheels (CoW), 5G microcells, and 
-decentralized mesh networks to facilitate two-way communication. By leveraging AI for verification and 
-authentication, the system prevents misinformation while ensuring accessibility to emergency services. 
-communication priority to maintain security and order.
+## Problem
 
-This repository contains:
-- 💻 **Simulations & Code** (Python Scripts for Encryption, AI Alert Verification, Network Load Balancing)
-- 📊 **Datasets & Queries** (Sample Data, SQL Queries for CrisisCommand Dashboard)
-- 🖥️ **Dashboard Implementation** (Grafana Configuration Files)
-- 🗺️ **Flowcharts & UML Diagrams** (Illustrations of Network & Data Flow)
+Conventional telecom and ISP infrastructure fails first during natural disasters, conflicts, and network blackouts — leaving rescue agencies and citizens unable to coordinate while rumors spread unverified. ECCRS models a self-contained fallback stack combining portable mesh nodes, Cell-on-Wheels (CoW) / 5G microcells, microwave relays, and Indian VSAT uplinks with automated misinformation filtering and strict QoS prioritization.
 
----
-📂 **Repository Structure**
-```plaintext
-📦 Dare to Dream 5.0
-├── 💻 Code/
-│   ├── requirements.txt
-│   ├── simulations.ipynb
-│   │   ├── Dashboard/
-│   │   │   ├── grafana_dashboard.json      # Grafana config for real-time monitoring
-│   │   │   ├── dashboard.sql      # SQL queries for backend data handling
-|   |   |   ├── Datasets/
-│   |   |   |   ├── alerts_data.csv   
-│   |   |   |   ├── alerts_data.json
-│   |   |   |   ├── device_connections.csv   
-│   |   |   |   ├── device_connections.json
-│   |   |   |   ├── network_usage.csv   
-│   |   |   |   ├── network_usage.json
-├── 🗺️ Flowcharts/
-│   ├── AI Based alert verification.png
-│   ├── AI Based alert verification.puml.txt
-│   ├── AI Verification.jpg
-│   ├── AI.svg
-│   ├── Architecture.jpg
-│   ├── Architecture.puml.txt
-│   ├── BERT-embedding-output.jpg
-│   ├── Citizen Alert Flow.puml.txt
-|   ├── Device connection and signal switching.png
-|   ├── Device connection and signal switching.puml.txt
-|   ├── Emergency Network Scalability.png
-|   ├── Emergency Network Scalability.puml.txt
-|   ├── Government Privilege Management.png
-|   ├── GovernmentControl.puml.txt
-|   ├── Xceptionet.png
-├── README.md                    # This file
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Field["Field & Citizen Layer"]
+        DEV["Citizen & Responder Devices"]
+        MESH["Portable Mesh & 5G Microcells\n(dBm Signal Handoff + Load Balancing)"]
+    end
+
+    subgraph Backhaul["Resilient Backhaul"]
+        MW["Microwave Relays & Cell-on-Wheels"]
+        VSAT["Domestic VSAT Satellite Uplink"]
+    end
+
+    subgraph Control["Verification, QoS & Command"]
+        AI["AI Alert Verification\n(Text / Media Authenticity Filter)"]
+        QOS["Priority QoS Engine\nVideo 42% · Audio 32% · Alerts 16% · Public 10%"]
+        POL["Crisis Domain Access Policy\n(Allowlist / Denylist)"]
+        GRAF["SQL Telemetry & Grafana Command Dashboard"]
+    end
+
+    DEV --> MESH --> MW --> VSAT --> AI
+    AI --> QOS --> POL --> GRAF
 ```
 
-🔑 **Key Features**
-### 🛰️ **Hybrid Network Infrastructure**
-- Uses **TP-Link Pharos CPE610, Microwave Links, VSAT**, and **Mesh Nodes**.
-- Supports **2-way communication** for law enforcement & citizens.
+## Project Structure
 
-🔒 **Secure & AI-Powered Alert System**
-- **End-to-End Encrypted Alerts** using AES-256.
-- **AI-based Verification** using **YOLO & XceptionNet** for misinformation filtering.
+```text
+.
+├── src/eccrs/
+│   ├── mesh.py              # Mesh load-balancing router & dBm signal handoff
+│   ├── verifier.py          # Alert authenticity classifier (real vs. misinformation)
+│   ├── qos.py               # Emergency bandwidth priority partitioning
+│   ├── policy.py            # Crisis-mode domain access control policy
+│   └── cli.py               # Runnable end-to-end simulation CLI (`eccrs-sim`)
+├── notebooks/
+│   └── simulations.ipynb    # Original exploratory simulation notebook
+├── monitoring/
+│   ├── grafana/             # Importable Grafana dashboard JSON
+│   └── datasets/            # Alert, device-connection, and network-usage datasets
+├── sql/
+│   └── dashboard.sql        # Relational telemetry schema & queries
+├── docs/architecture/       # System architecture & PlantUML diagrams
+├── tests/                   # Unit & end-to-end simulation tests
+├── Dockerfile
+└── docker-compose.yml
+```
 
-📡 **Adaptive Network Load Management**
-- **Real-time Node Switching** based on network congestion.
-- Prioritizes emergency data **(video > image > text > public internet).**
+## Quickstart
 
-📊 **CrisisCommand Dashboard (Grafana)**
-- Live **network monitoring** (active nodes, bandwidth usage).
-- AI-verification logs & **access control for government agencies**.
+### Run Simulations Locally
 
-📥 **Setup & Installation**
-**🔧 Prerequisites**
-- **Python 3.8+** (For simulations)
-- **Grafana** (For Dashboard Monitoring)
-- **MySQL / PostgreSQL** (For Database Storage)
+```bash
+pip install -e .
+eccrs-sim --connections 30
+```
 
-**💻 Installation Steps**
-1️⃣ Clone the repository 
-2️⃣ Install dependencies
-3️⃣ Setup database
-4️⃣ Run simulations 
-5️⃣ Deploy Grafana Dashboard
+### Run via Docker & Launch Grafana
 
-📌 **Contributing**
-We welcome contributions! If you want to improve this project:
-1. **Fork** the repository.
-2. **Create a new branch**.
-3. **Commit changes** and push.
-4. **Submit a Pull Request**.
+```bash
+# Execute simulation report
+docker compose run --rm eccrs-sim --connections 30
 
-🔗 **References & Acknowledgements**
-- **NDMA, DRDO, ISRO** for satellite and disaster management frameworks.
-- **PlantUML, Python, Grafana** for simulations & monitoring.
+# Start Grafana (http://localhost:3000) and import monitoring/grafana/grafana_dashboard.json
+docker compose up grafana
+```
 
-🛠️ **Future Enhancements**
-- Expand ECCRS with **LEO Satellites, 6G and AI-powered Smart Crisis Response Systems**.
-- Integration with **National Digital Infrastructure** for scalability.
+## Testing & Linting
 
-📌 **Maintainers**: Roushan Raj, Ritika Kumari, Aditya Raj, Rishita Raj | ✉️ **Contact**: roushanraj6641@gmail.com, ritikakumari2910@gmail.com, adityacool3654@gmail.com, rishitaraj1855@gmail.com 
+```bash
+ruff check src tests
+pytest -v
+```
