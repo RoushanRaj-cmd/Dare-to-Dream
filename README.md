@@ -20,21 +20,9 @@ ECCRS addresses both failure modes simultaneously:
 
 ## System Architecture
 
-```mermaid
----
-config:
-  flowchart:
-    htmlLabels: false
-    padding: 18
----
-flowchart TB
-    DEV["1. Field Devices\nCitizens & Responders"] --> MESH["2. Portable Mesh &\n5G Microcells"]
-    MESH -->|"Handoff & Balancing"| BACKHAUL["3. Resilient Backhaul\nMicrowave / CoW / VSAT"]
-    BACKHAUL --> AI["4. AI Alert Verifier\nReal vs. Hoax Filter"]
-    AI --> QOS["5. Priority QoS\nVideo 42% / Audio 32%"]
-    QOS --> POL["6. Access Policy\nAllowlist / Denylist"]
-    POL --> GRAF["7. SQL Telemetry &\nGrafana Dashboard"]
-```
+<p align="center">
+  <img src="docs/architecture.svg" alt="ECCRS Crisis Communication Architecture" width="100%" />
+</p>
 
 ---
 
